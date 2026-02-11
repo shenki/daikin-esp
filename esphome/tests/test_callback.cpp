@@ -1,5 +1,6 @@
 #include "test_helper.h"
 
+using namespace esphome;
 using namespace esphome::daikin_ducted;
 using namespace esphome::climate;
 

@@ -1,5 +1,6 @@
 #include "test_helper.h"
 
+using namespace esphome;
 using namespace esphome::daikin_ducted;
 using namespace esphome::climate;
 
@@ -124,11 +125,17 @@ TEST_F(ProtocolTest, WriteTargetTemp) {
 }
 
 TEST_F(ProtocolTest, WriteHeatingTargetTemp) {
-    climate.mode = CLIMATE_MODE_HEAT;
+    // Build a control request that is already in HEAT mode so
+    // handle_control_packet reads mode=HEAT from the device.
+    uint8_t heat_request[sizeof(control_request)];
+    memcpy(heat_request, control_request, sizeof(heat_request));
+    heat_request[5] = OperatingMode::HEAT;  // payload[2]: mode = HEAT
+    heat_request[sizeof(heat_request) - 1] = calculate_crc(heat_request, sizeof(heat_request) - 1);
+
     climate.target_temperature = 20;
     climate.target_temperature_updated = true;
 
-    const uint8_t *payload = &control_request[3];
+    const uint8_t *payload = &heat_request[3];
     climate.handle_control_packet(payload);
 
     ASSERT_EQ(test_capture::write_count, 1);
