@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stddef.h>
 #include <stdint.h>
 
 namespace esphome
@@ -158,6 +159,32 @@ namespace StatusFlags
 inline float fixed_point_to_float(uint8_t integer, uint8_t fraction)
 {
   return static_cast<float>(integer) + (static_cast<float>(fraction) / 256.0f);
+}
+
+constexpr size_t HEADER_LENGTH = 3;   // direction, address, type
+constexpr size_t CRC_LENGTH = 1;
+
+// CRC over a packet's bytes: reflected polynomial 0xD9, initial value 0
+inline uint8_t calculate_crc(const uint8_t *data, size_t length)
+{
+  uint8_t crc = 0;
+  for (size_t i = 0; i < length; i++)
+  {
+    crc ^= data[i];
+    for (int bit = 0; bit < 8; bit++)
+    {
+      crc = (crc & 0x01) ? ((crc >> 1) ^ 0xD9) : (crc >> 1);
+    }
+  }
+  return crc;
+}
+
+// True if the last byte of a whole packet is the CRC of the bytes before it
+inline bool crc_ok(const uint8_t *pkt, size_t length)
+{
+  if (length < HEADER_LENGTH + CRC_LENGTH)
+    return false;
+  return calculate_crc(pkt, length - 1) == pkt[length - 1];
 }
 
 // Temperature change threshold for publishing state updates
