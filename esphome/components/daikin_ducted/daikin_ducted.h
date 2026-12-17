@@ -62,6 +62,7 @@ namespace esphome
          SUB_SENSOR(coolant_temperature);
 
          SUB_BINARY_SENSOR(filter_clean);
+         SUB_BINARY_SENSOR(compressor);
       };
 
       // HomeKit-compatible climate wrapper (only OFF/HEAT/COOL/AUTO modes)
